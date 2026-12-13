@@ -1,0 +1,2660 @@
+
+========== src/main/java/com/freshmart/model/ID2703125_Customer.java ==========
+package com.freshmart.model;
+
+public class ID2703125_Customer {
+
+    // Customer attributes
+    private String customerId;
+    private String nic;
+    private String fullName;
+    private String contactNumber;
+    private String deliveryAddress;
+    private String emailAddress;
+
+    // Constructor
+    public ID2703125_Customer(
+            String customerId,
+            String nic,
+            String fullName,
+            String contactNumber,
+            String deliveryAddress,
+            String emailAddress) {
+
+        validateRequiredField(customerId, "Customer ID");
+        validateRequiredField(nic, "NIC");
+        validateRequiredField(fullName, "Full name");
+        validateRequiredField(contactNumber, "Contact number");
+        validateRequiredField(deliveryAddress, "Delivery address");
+        validateRequiredField(emailAddress, "Email address");
+
+        this.customerId = customerId.trim();
+        this.nic = nic.trim();
+        this.fullName = fullName.trim();
+        this.contactNumber = contactNumber.trim();
+        this.deliveryAddress = deliveryAddress.trim();
+        this.emailAddress = emailAddress.trim();
+    }
+
+    // Required field validation
+    private void validateRequiredField(String value, String fieldName) {
+
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(
+                    fieldName + " is required."
+            );
+        }
+    }
+
+    // Getters
+    public String getCustomerId() {
+        return customerId;
+    }
+
+    public String getNic() {
+        return nic;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public String getContactNumber() {
+        return contactNumber;
+    }
+
+    public String getDeliveryAddress() {
+        return deliveryAddress;
+    }
+
+    public String getEmailAddress() {
+        return emailAddress;
+    }
+
+    // Update customer information
+    public void updateCustomerDetails(
+            String fullName,
+            String contactNumber,
+            String deliveryAddress,
+            String emailAddress) {
+
+        validateRequiredField(fullName, "Full name");
+        validateRequiredField(contactNumber, "Contact number");
+        validateRequiredField(deliveryAddress, "Delivery address");
+        validateRequiredField(emailAddress, "Email address");
+
+        this.fullName = fullName.trim();
+        this.contactNumber = contactNumber.trim();
+        this.deliveryAddress = deliveryAddress.trim();
+        this.emailAddress = emailAddress.trim();
+    }
+
+    // Display customer information
+    public String getCustomerDetails() {
+
+        return "Customer ID: " + customerId +
+                "\nNIC: " + nic +
+                "\nFull Name: " + fullName +
+                "\nContact Number: " + contactNumber +
+                "\nDelivery Address: " + deliveryAddress +
+                "\nEmail Address: " + emailAddress;
+    }
+}
+
+========== src/main/java/com/freshmart/model/ID2703125_Inventory.java ==========
+package com.freshmart.model;
+
+import com.freshmart.enums.ID2703125_ProductCategory;
+import com.freshmart.enums.ID2703125_StockStatus;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class ID2703125_Inventory {
+
+    // Store products using Product ID as the key
+    private final Map<String, ID2703125_Product> products;
+
+    // Constructor
+    public ID2703125_Inventory() {
+        products = new LinkedHashMap<>();
+    }
+
+    // Add a new product
+    public void addProduct(ID2703125_Product product) {
+
+        if (product == null) {
+            throw new IllegalArgumentException("Product cannot be null");
+        }
+
+        String productId = product.getProductId();
+
+        if (products.containsKey(productId)) {
+            throw new IllegalArgumentException(
+                    "Product ID already exists: " + productId
+            );
+        }
+
+        products.put(productId, product);
+    }
+
+    // Find product by ID
+    public ID2703125_Product getProductById(String productId) {
+
+        if (productId == null || productId.isBlank()) {
+            return null;
+        }
+
+        return products.get(productId);
+    }
+
+    // Update existing product
+    public boolean updateProduct(
+            String productId,
+            String productName,
+            ID2703125_ProductCategory category,
+            BigDecimal unitPrice) {
+
+        ID2703125_Product product = getProductById(productId);
+
+        if (product == null) {
+            return false;
+        }
+
+        product.updateProduct(productName, category, unitPrice);
+
+        return true;
+    }
+
+    // Remove product
+    public boolean removeProduct(String productId) {
+
+        if (productId == null || productId.isBlank()) {
+            return false;
+        }
+
+        return products.remove(productId) != null;
+    }
+
+    // Update stock quantity
+    public boolean updateStockQuantity(
+            String productId,
+            int quantity) {
+
+        ID2703125_Product product = getProductById(productId);
+
+        if (product == null) {
+            return false;
+        }
+
+        product.updateStockQuantity(quantity);
+
+        return true;
+    }
+
+    // Update stock status
+    public boolean updateStockStatus(
+            String productId,
+            ID2703125_StockStatus status) {
+
+        ID2703125_Product product = getProductById(productId);
+
+        if (product == null) {
+            return false;
+        }
+
+        product.updateStockStatus(status);
+
+        return true;
+    }
+
+    // View all products
+    public List<ID2703125_Product> getAllProducts() {
+
+        return Collections.unmodifiableList(
+                new ArrayList<>(products.values())
+        );
+    }
+
+    // View products by category
+    public List<ID2703125_Product> getProductsByCategory(
+            ID2703125_ProductCategory category) {
+
+        List<ID2703125_Product> result = new ArrayList<>();
+
+        if (category == null) {
+            return result;
+        }
+
+        for (ID2703125_Product product : products.values()) {
+
+            if (product.getCategory() == category) {
+                result.add(product);
+            }
+        }
+
+        return result;
+    }
+
+    // Search products by name or ID
+    public List<ID2703125_Product> searchProduct(String keyword) {
+
+        List<ID2703125_Product> result = new ArrayList<>();
+
+        if (keyword == null || keyword.isBlank()) {
+            return result;
+        }
+
+        String searchText = keyword.trim().toLowerCase();
+
+        for (ID2703125_Product product : products.values()) {
+
+            boolean matchesId = product.getProductId()
+                    .toLowerCase()
+                    .contains(searchText);
+
+            boolean matchesName = product.getProductName()
+                    .toLowerCase()
+                    .contains(searchText);
+
+            if (matchesId || matchesName) {
+                result.add(product);
+            }
+        }
+
+        return result;
+    }
+
+    // Get total number of products
+    public int getProductCount() {
+        return products.size();
+    }
+}
+
+========== src/main/java/com/freshmart/model/ID2703125_Invoice.java ==========
+package com.freshmart.model;
+
+import com.freshmart.decorator.ID2703125_BillComponent;
+import com.freshmart.decorator.ID2703125_ProductTotal;
+import com.freshmart.decorator.ID2703125_DiscountDecorator;
+import com.freshmart.decorator.ID2703125_DeliveryFeeDecorator;
+import com.freshmart.decorator.ID2703125_TaxDecorator;
+import com.freshmart.strategy.ID2703125_PricingStrategy;
+import com.freshmart.strategy.ID2703125_PricingStrategyFactory;
+import com.freshmart.enums.ID2703125_ProductCategory;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+
+public class ID2703125_Invoice {
+
+    private final String invoiceId;
+    private final ID2703125_Order order;
+    private final LocalDate invoiceDate;
+
+    private BigDecimal productTotal;
+    private BigDecimal discountAmount;
+    private BigDecimal deliveryFee;
+    private BigDecimal taxAmount;
+    private BigDecimal finalPayableAmount;
+
+    public ID2703125_Invoice(String invoiceId, ID2703125_Order order) {
+        if (invoiceId == null || invoiceId.isBlank()) {
+            throw new IllegalArgumentException("Invoice ID is required.");
+        }
+        if (order == null) {
+            throw new IllegalArgumentException("Order is required.");
+        }
+        if (order.getOrderItems().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Cannot generate invoice without order items."
+            );
+        }
+
+        this.invoiceId = invoiceId;
+        this.order = order;
+        this.invoiceDate = LocalDate.now();
+        this.productTotal = order.calculateProductTotal();
+        this.discountAmount = BigDecimal.ZERO;
+        this.deliveryFee = BigDecimal.ZERO;
+        this.taxAmount = BigDecimal.ZERO;
+        this.finalPayableAmount =
+                productTotal.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public String getInvoiceId() { return invoiceId; }
+    public ID2703125_Order getOrder() { return order; }
+    public LocalDate getInvoiceDate() { return invoiceDate; }
+    public BigDecimal getProductTotal() { return productTotal; }
+    public BigDecimal getDiscountAmount() { return discountAmount; }
+    public BigDecimal getDeliveryFee() { return deliveryFee; }
+    public BigDecimal getTaxAmount() { return taxAmount; }
+    public BigDecimal getFinalPayableAmount() { return finalPayableAmount; }
+
+    public void calculateInvoice(
+            BigDecimal discountAmount,
+            BigDecimal deliveryFee,
+            BigDecimal taxAmount) {
+
+        if (discountAmount == null || deliveryFee == null || taxAmount == null) {
+            throw new IllegalArgumentException(
+                    "Invoice calculation values cannot be null."
+            );
+        }
+
+        if (discountAmount.compareTo(BigDecimal.ZERO) < 0
+                || deliveryFee.compareTo(BigDecimal.ZERO) < 0
+                || taxAmount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                    "Invoice amounts cannot be negative."
+            );
+        }
+
+        if (discountAmount.compareTo(productTotal) > 0) {
+            throw new IllegalArgumentException(
+                    "Discount cannot exceed product total."
+            );
+        }
+
+        this.discountAmount = discountAmount;
+        this.deliveryFee = deliveryFee;
+        this.taxAmount = taxAmount;
+        this.finalPayableAmount = productTotal
+                .subtract(discountAmount)
+                .add(deliveryFee)
+                .add(taxAmount)
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public void calculateInvoiceUsingPatterns() {
+        if (order.getOrderItems().isEmpty()) {
+            throw new IllegalStateException(
+                    "Cannot calculate invoice without products."
+            );
+        }
+
+        ID2703125_ProductCategory category =
+                order.getOrderItems().get(0).getProduct().getCategory();
+
+        for (ID2703125_OrderItem item : order.getOrderItems()) {
+            if (item.getProduct().getCategory() != category) {
+                throw new IllegalStateException(
+                        "Mixed-category orders are not supported yet."
+                );
+            }
+        }
+
+        ID2703125_PricingStrategy strategy =
+                ID2703125_PricingStrategyFactory.getStrategy(category);
+
+        BigDecimal calculatedProductTotal = order.calculateProductTotal();
+
+        boolean discountEligible = calculatedProductTotal.compareTo(
+                new BigDecimal("10000.00")
+        ) > 0;
+
+        BigDecimal calculatedDiscount = strategy.calculateDiscount(
+                calculatedProductTotal,
+                discountEligible
+        );
+
+        BigDecimal calculatedDeliveryFee = strategy.getDeliveryFee();
+
+        BigDecimal taxableAmount = calculatedProductTotal
+                .subtract(calculatedDiscount)
+                .add(calculatedDeliveryFee);
+
+        BigDecimal calculatedTax = strategy.calculateTax(taxableAmount);
+
+        ID2703125_BillComponent bill =
+                new ID2703125_ProductTotal(calculatedProductTotal);
+
+        bill = new ID2703125_DiscountDecorator(bill, calculatedDiscount);
+        bill = new ID2703125_DeliveryFeeDecorator(bill, calculatedDeliveryFee);
+        bill = new ID2703125_TaxDecorator(bill, calculatedTax);
+
+        this.productTotal = calculatedProductTotal;
+        this.discountAmount = calculatedDiscount;
+        this.deliveryFee = calculatedDeliveryFee;
+        this.taxAmount = calculatedTax;
+        this.finalPayableAmount =
+                bill.getAmount().setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public String generateInvoice() {
+        StringBuilder invoice = new StringBuilder();
+
+        invoice.append("========================================\n");
+        invoice.append("             FRESHMART INVOICE\n");
+        invoice.append("========================================\n");
+        invoice.append("Invoice ID: ").append(invoiceId).append("\n");
+        invoice.append("Invoice Date: ").append(invoiceDate).append("\n");
+        invoice.append("Order ID: ").append(order.getOrderId()).append("\n");
+        invoice.append("Delivery Date: ").append(order.getDeliveryDate()).append("\n");
+        invoice.append("Delivery Slot: ").append(order.getDeliveryTimeSlot()).append("\n");
+
+        invoice.append("----------------------------------------\n");
+        invoice.append("CUSTOMER DETAILS\n");
+        invoice.append("----------------------------------------\n");
+        invoice.append(order.getCustomer().getCustomerDetails()).append("\n");
+
+        invoice.append("----------------------------------------\n");
+        invoice.append("PRODUCT DETAILS\n");
+        invoice.append("----------------------------------------\n");
+
+        for (ID2703125_OrderItem item : order.getOrderItems()) {
+            ID2703125_Product product = item.getProduct();
+
+            invoice.append(product.getProductName())
+                    .append(" | Category: ").append(product.getCategory())
+                    .append(" | Unit Price: LKR ").append(item.getUnitPrice())
+                    .append(" | Quantity: ").append(item.getQuantity())
+                    .append(" | Subtotal: LKR ").append(item.calculateSubtotal())
+                    .append("\n");
+        }
+
+        invoice.append("----------------------------------------\n");
+        invoice.append("Product Total: LKR ").append(productTotal).append("\n");
+        invoice.append("Discount: LKR ").append(discountAmount).append("\n");
+        invoice.append("Delivery Fee: LKR ").append(deliveryFee).append("\n");
+        invoice.append("Tax: LKR ").append(taxAmount).append("\n");
+        invoice.append("----------------------------------------\n");
+        invoice.append("FINAL PAYABLE: LKR ")
+                .append(finalPayableAmount).append("\n");
+        invoice.append("========================================\n");
+
+        return invoice.toString();
+    }
+}
+
+========== src/main/java/com/freshmart/model/ID2703125_OrderItem.java ==========
+package com.freshmart.model;
+
+import java.math.BigDecimal;
+
+public class ID2703125_OrderItem {
+
+    private String orderItemId;
+    private ID2703125_Product product;
+    private int quantity;
+    private BigDecimal unitPrice;
+
+    // Constructor
+    public ID2703125_OrderItem(
+            String orderItemId,
+            ID2703125_Product product,
+            int quantity) {
+
+        if (orderItemId == null || orderItemId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Order item ID is required."
+            );
+        }
+
+        if (product == null) {
+            throw new IllegalArgumentException(
+                    "Product is required."
+            );
+        }
+
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero."
+            );
+        }
+
+        this.orderItemId = orderItemId;
+        this.product = product;
+        this.quantity = quantity;
+
+        // Preserve the product price at order time
+        this.unitPrice = product.getUnitPrice();
+    }
+
+    // Getters
+    public String getOrderItemId() {
+        return orderItemId;
+    }
+
+    public ID2703125_Product getProduct() {
+        return product;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public BigDecimal getUnitPrice() {
+        return unitPrice;
+    }
+
+    // Calculate item subtotal
+    public BigDecimal calculateSubtotal() {
+
+        return unitPrice.multiply(
+                BigDecimal.valueOf(quantity)
+        );
+    }
+
+    // Update quantity
+    public void updateQuantity(int quantity) {
+
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero."
+            );
+        }
+
+        this.quantity = quantity;
+    }
+
+    // Display item details
+    public String getItemDetails() {
+
+        return "Product: " + product.getProductName() +
+                "\nQuantity: " + quantity +
+                "\nUnit Price: LKR " + unitPrice +
+                "\nSubtotal: LKR " + calculateSubtotal();
+    }
+}
+
+========== src/main/java/com/freshmart/model/ID2703125_Order.java ==========
+package com.freshmart.model;
+
+import com.freshmart.enums.ID2703125_StockStatus;
+import com.freshmart.enums.ID2703125_OrderStatus;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class ID2703125_Order {
+
+    // Order attributes
+    private String orderId;
+    private ID2703125_Customer customer;
+    private List<ID2703125_OrderItem> orderItems;
+    private LocalDate deliveryDate;
+    private String deliveryTimeSlot;
+    private ID2703125_OrderStatus orderStatus;
+
+    // Constructor
+    public ID2703125_Order(
+            String orderId,
+            ID2703125_Customer customer,
+            LocalDate deliveryDate,
+            String deliveryTimeSlot) {
+
+        if (orderId == null || orderId.isBlank()) {
+            throw new IllegalArgumentException("Order ID is required.");
+        }
+
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer is required.");
+        }
+
+        if (deliveryDate == null ||
+                !deliveryDate.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "Same-day and past delivery dates are not allowed."
+            );
+        }
+
+        if (deliveryTimeSlot == null ||
+                deliveryTimeSlot.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Delivery time slot is required."
+            );
+        }
+
+        this.orderId = orderId;
+        this.customer = customer;
+        this.deliveryDate = deliveryDate;
+        this.deliveryTimeSlot = deliveryTimeSlot;
+        this.orderItems = new ArrayList<>();
+
+        // Initial order status
+        this.orderStatus = ID2703125_OrderStatus.PLACED;
+    }
+
+    // Getters
+    public String getOrderId() {
+        return orderId;
+    }
+
+    public ID2703125_Customer getCustomer() {
+        return customer;
+    }
+
+    public List<ID2703125_OrderItem> getOrderItems() {
+        return Collections.unmodifiableList(orderItems);
+    }
+
+    public LocalDate getDeliveryDate() {
+        return deliveryDate;
+    }
+
+    public String getDeliveryTimeSlot() {
+        return deliveryTimeSlot;
+    }
+
+    public ID2703125_OrderStatus getOrderStatus() {
+        return orderStatus;
+    }
+
+    // Add an item to the order
+    public void addOrderItem(ID2703125_OrderItem item) {
+
+        if (item == null) {
+            throw new IllegalArgumentException(
+                    "Order item cannot be null."
+            );
+        }
+
+        orderItems.add(item);
+    }
+
+    // Remove an item using its ID
+    public boolean removeOrderItem(String orderItemId) {
+
+        return orderItems.removeIf(
+                item -> item.getOrderItemId().equals(orderItemId)
+        );
+    }
+
+    // Calculate product total
+    public BigDecimal calculateProductTotal() {
+
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (ID2703125_OrderItem item : orderItems) {
+            total = total.add(item.calculateSubtotal());
+        }
+
+        return total;
+    }
+
+    // Validate order before placement
+    public void validateOrder() {
+
+        if (orderItems.isEmpty()) {
+            throw new IllegalStateException(
+                    "An order must contain at least one product."
+            );
+        }
+
+        for (ID2703125_OrderItem item : orderItems) {
+
+            if (item.getProduct().getStockStatus() !=
+                    ID2703125_StockStatus.IN_STOCK) {
+
+                throw new IllegalStateException(
+                        "Product is not In Stock: " +
+                                item.getProduct().getProductName()
+                );
+            }
+
+            if (item.getQuantity() >
+                    item.getProduct().getStockQuantity()) {
+
+                throw new IllegalStateException(
+                        "Insufficient stock for: " +
+                                item.getProduct().getProductName()
+                );
+            }
+        }
+    }
+
+    // Cancel order
+    public void cancelOrder() {
+
+        if (orderStatus ==
+                ID2703125_OrderStatus.OUT_FOR_DELIVERY ||
+                orderStatus == ID2703125_OrderStatus.DELIVERED ||
+                orderStatus == ID2703125_OrderStatus.CANCELLED) {
+
+            throw new IllegalStateException(
+                    "This order cannot be cancelled."
+            );
+        }
+
+        orderStatus = ID2703125_OrderStatus.CANCELLED;
+    }
+
+    // Update order status
+    public void updateOrderStatus(
+            ID2703125_OrderStatus newStatus) {
+
+        if (newStatus == null) {
+            throw new IllegalArgumentException(
+                    "Order status is required."
+            );
+        }
+
+        if (orderStatus == ID2703125_OrderStatus.DELIVERED ||
+                orderStatus == ID2703125_OrderStatus.CANCELLED) {
+
+            throw new IllegalStateException(
+                    "This order is already in a final state."
+            );
+        }
+
+        if (orderStatus == ID2703125_OrderStatus.OUT_FOR_DELIVERY &&
+                newStatus != ID2703125_OrderStatus.DELIVERED) {
+
+            throw new IllegalStateException(
+                    "An Out for Delivery order can only be delivered."
+            );
+        }
+
+        if (newStatus == ID2703125_OrderStatus.PLACED) {
+            throw new IllegalArgumentException(
+                    "An existing order cannot return to PLACED."
+            );
+        }
+
+        orderStatus = newStatus;
+    }
+}
+
+========== src/main/java/com/freshmart/model/ID2703125_Product.java ==========
+package com.freshmart.model;
+
+import com.freshmart.enums.ID2703125_ProductCategory;
+import com.freshmart.enums.ID2703125_StockStatus;
+
+import java.math.BigDecimal;
+
+public class ID2703125_Product {
+
+    // Attributes
+    private String productId;
+    private String productName;
+    private ID2703125_ProductCategory category;
+    private BigDecimal unitPrice;
+    private int stockQuantity;
+    private ID2703125_StockStatus stockStatus;
+
+    // Constructor
+    public ID2703125_Product(
+            String productId,
+            String productName,
+            ID2703125_ProductCategory category,
+            BigDecimal unitPrice,
+            int stockQuantity,
+            ID2703125_StockStatus stockStatus) {
+
+        if (productId == null || productId.isBlank()) {
+            throw new IllegalArgumentException("Product ID is required");
+        }
+
+        if (productName == null || productName.isBlank()) {
+            throw new IllegalArgumentException("Product name is required");
+        }
+
+        if (category == null || stockStatus == null) {
+            throw new IllegalArgumentException("Category and stock status are required");
+        }
+
+        if (unitPrice == null || unitPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Unit price must be greater than zero");
+        }
+
+        if (stockQuantity < 0) {
+            throw new IllegalArgumentException("Stock quantity cannot be negative");
+        }
+
+        this.productId = productId;
+        this.productName = productName;
+        this.category = category;
+        this.unitPrice = unitPrice;
+        this.stockQuantity = stockQuantity;
+        this.stockStatus = stockStatus;
+    }
+
+    // Getters
+    public String getProductId() {
+        return productId;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public ID2703125_ProductCategory getCategory() {
+        return category;
+    }
+
+    public BigDecimal getUnitPrice() {
+        return unitPrice;
+    }
+
+    public int getStockQuantity() {
+        return stockQuantity;
+    }
+
+    public ID2703125_StockStatus getStockStatus() {
+        return stockStatus;
+    }
+
+    // Update product information
+    public void updateProduct(
+            String productName,
+            ID2703125_ProductCategory category,
+            BigDecimal unitPrice) {
+
+        if (productName == null || productName.isBlank()) {
+            throw new IllegalArgumentException("Product name is required");
+        }
+
+        if (category == null) {
+            throw new IllegalArgumentException("Category is required");
+        }
+
+        if (unitPrice == null || unitPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Invalid unit price");
+        }
+
+        this.productName = productName;
+        this.category = category;
+        this.unitPrice = unitPrice;
+    }
+
+    // Update stock quantity
+    public void updateStockQuantity(int quantity) {
+
+        if (quantity < 0) {
+            throw new IllegalArgumentException("Stock cannot be negative");
+        }
+
+        this.stockQuantity = quantity;
+    }
+
+    // Update stock status
+    public void updateStockStatus(ID2703125_StockStatus status) {
+
+        if (status == null) {
+            throw new IllegalArgumentException("Stock status is required");
+        }
+
+        this.stockStatus = status;
+    }
+
+    // Display product information
+    public String getProductDetails() {
+        return "Product ID: " + productId +
+                "\nProduct Name: " + productName +
+                "\nCategory: " + category +
+                "\nUnit Price: LKR " + unitPrice +
+                "\nStock Quantity: " + stockQuantity +
+                "\nStock Status: " + stockStatus;
+    }
+}
+
+========== src/main/java/com/freshmart/repository/ID2703125_CustomerRepository.java ==========
+package com.freshmart.repository;
+
+import com.freshmart.model.ID2703125_Customer;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class ID2703125_CustomerRepository {
+
+    private final Map<String, ID2703125_Customer> customers;
+
+    public ID2703125_CustomerRepository() {
+        customers = new LinkedHashMap<>();
+    }
+
+    // Register customer
+    public void save(ID2703125_Customer customer) {
+
+        if (customer == null) {
+            throw new IllegalArgumentException(
+                    "Customer cannot be null."
+            );
+        }
+
+        if (customers.containsKey(customer.getCustomerId())) {
+            throw new IllegalArgumentException(
+                    "Customer ID already exists."
+            );
+        }
+
+        if (findByNic(customer.getNic()) != null) {
+            throw new IllegalArgumentException(
+                    "A customer with this NIC already exists."
+            );
+        }
+
+        customers.put(customer.getCustomerId(), customer);
+    }
+
+    // Find customer by ID
+    public ID2703125_Customer findById(String customerId) {
+        return customers.get(customerId);
+    }
+
+    // Find customer by NIC
+    public ID2703125_Customer findByNic(String nic) {
+
+        if (nic == null || nic.isBlank()) {
+            return null;
+        }
+
+        for (ID2703125_Customer customer : customers.values()) {
+
+            if (customer.getNic().equalsIgnoreCase(nic.trim())) {
+                return customer;
+            }
+        }
+
+        return null;
+    }
+
+    // Get all customers
+    public List<ID2703125_Customer> findAll() {
+
+        return Collections.unmodifiableList(
+                new ArrayList<>(customers.values())
+        );
+    }
+
+    // Update customer
+    public boolean update(ID2703125_Customer customer) {
+
+        if (customer == null ||
+                !customers.containsKey(customer.getCustomerId())) {
+            return false;
+        }
+
+        customers.put(customer.getCustomerId(), customer);
+        return true;
+    }
+
+    // Delete customer
+    public boolean deleteById(String customerId) {
+
+        return customers.remove(customerId) != null;
+    }
+
+    // Total customer count
+    public int count() {
+        return customers.size();
+    }
+}
+
+========== src/main/java/com/freshmart/repository/ID2703125_InvoiceRepository.java ==========
+package com.freshmart.repository;
+
+import com.freshmart.model.ID2703125_Invoice;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class ID2703125_InvoiceRepository {
+
+    private final Map<String, ID2703125_Invoice> invoices =
+            new LinkedHashMap<>();
+
+    public void save(ID2703125_Invoice invoice) {
+        if (invoice == null) {
+            throw new IllegalArgumentException("Invoice cannot be null.");
+        }
+
+        if (invoices.containsKey(invoice.getInvoiceId())) {
+            throw new IllegalArgumentException(
+                    "Invoice ID already exists: " + invoice.getInvoiceId()
+            );
+        }
+
+        if (findByOrderId(invoice.getOrder().getOrderId()) != null) {
+            throw new IllegalArgumentException(
+                    "An invoice already exists for this order."
+            );
+        }
+
+        invoices.put(invoice.getInvoiceId(), invoice);
+    }
+
+    public ID2703125_Invoice findById(String invoiceId) {
+        return invoices.get(invoiceId);
+    }
+
+    public ID2703125_Invoice findByOrderId(String orderId) {
+        for (ID2703125_Invoice invoice : invoices.values()) {
+            if (invoice.getOrder().getOrderId().equals(orderId)) {
+                return invoice;
+            }
+        }
+        return null;
+    }
+
+    public List<ID2703125_Invoice> findAll() {
+        return Collections.unmodifiableList(
+                new ArrayList<>(invoices.values())
+        );
+    }
+
+    public boolean existsById(String invoiceId) {
+        return invoices.containsKey(invoiceId);
+    }
+
+    public int count() {
+        return invoices.size();
+    }
+}
+
+========== src/main/java/com/freshmart/repository/ID2703125_OrderRepository.java ==========
+package com.freshmart.repository;
+
+import com.freshmart.model.ID2703125_Order;
+import com.freshmart.model.ID2703125_Customer;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class ID2703125_OrderRepository {
+
+    private final Map<String, ID2703125_Order> orders;
+
+    public ID2703125_OrderRepository() {
+        orders = new LinkedHashMap<>();
+    }
+
+    // Save order
+    public void save(ID2703125_Order order) {
+
+        if (order == null) {
+            throw new IllegalArgumentException(
+                    "Order cannot be null."
+            );
+        }
+
+        if (orders.containsKey(order.getOrderId())) {
+            throw new IllegalArgumentException(
+                    "Order ID already exists."
+            );
+        }
+
+        orders.put(order.getOrderId(), order);
+    }
+
+    // Find order by ID
+    public ID2703125_Order findById(String orderId) {
+        return orders.get(orderId);
+    }
+
+    // Get all orders
+    public List<ID2703125_Order> findAll() {
+
+        return Collections.unmodifiableList(
+                new ArrayList<>(orders.values())
+        );
+    }
+
+    // Get customer's order history
+    public List<ID2703125_Order> findByCustomer(
+            ID2703125_Customer customer) {
+
+        List<ID2703125_Order> result = new ArrayList<>();
+
+        if (customer == null) {
+            return result;
+        }
+
+        for (ID2703125_Order order : orders.values()) {
+
+            if (order.getCustomer().getCustomerId()
+                    .equals(customer.getCustomerId())) {
+
+                result.add(order);
+            }
+        }
+
+        return result;
+    }
+
+    // Check whether an order exists
+    public boolean existsById(String orderId) {
+        return orders.containsKey(orderId);
+    }
+
+    // Total order count
+    public int count() {
+        return orders.size();
+    }
+}
+
+========== src/main/java/com/freshmart/service/ID2703125_CustomerService.java ==========
+package com.freshmart.service;
+
+import com.freshmart.model.ID2703125_Customer;
+import com.freshmart.repository.ID2703125_CustomerRepository;
+
+import java.util.List;
+
+public class ID2703125_CustomerService {
+
+    private final ID2703125_CustomerRepository customerRepository;
+
+    // Constructor injection
+    public ID2703125_CustomerService(
+            ID2703125_CustomerRepository customerRepository) {
+
+        if (customerRepository == null) {
+            throw new IllegalArgumentException(
+                    "Customer repository is required."
+            );
+        }
+
+        this.customerRepository = customerRepository;
+    }
+
+    // Register customer
+    public void registerCustomer(ID2703125_Customer customer) {
+
+        if (customer == null) {
+            throw new IllegalArgumentException(
+                    "Customer details are required."
+            );
+        }
+
+        if (customerRepository.findById(
+                customer.getCustomerId()) != null) {
+
+            throw new IllegalArgumentException(
+                    "Customer ID already exists."
+            );
+        }
+
+        if (customerRepository.findByNic(
+                customer.getNic()) != null) {
+
+            throw new IllegalArgumentException(
+                    "NIC already registered."
+            );
+        }
+
+        customerRepository.save(customer);
+    }
+
+    // Find customer by ID
+    public ID2703125_Customer getCustomerById(String customerId) {
+
+        ID2703125_Customer customer =
+                customerRepository.findById(customerId);
+
+        if (customer == null) {
+            throw new IllegalArgumentException(
+                    "Customer not found."
+            );
+        }
+
+        return customer;
+    }
+
+    // Find customer by NIC
+    public ID2703125_Customer getCustomerByNic(String nic) {
+
+        ID2703125_Customer customer =
+                customerRepository.findByNic(nic);
+
+        if (customer == null) {
+            throw new IllegalArgumentException(
+                    "Customer not found."
+            );
+        }
+
+        return customer;
+    }
+
+    // Update customer details
+    public void updateCustomer(
+            String customerId,
+            String fullName,
+            String contactNumber,
+            String deliveryAddress,
+            String emailAddress) {
+
+        ID2703125_Customer customer =
+                getCustomerById(customerId);
+
+        customer.updateCustomerDetails(
+                fullName,
+                contactNumber,
+                deliveryAddress,
+                emailAddress
+        );
+
+        customerRepository.update(customer);
+    }
+
+    // Get all customers
+    public List<ID2703125_Customer> getAllCustomers() {
+        return customerRepository.findAll();
+    }
+
+    // Delete customer
+    public void deleteCustomer(String customerId) {
+
+        getCustomerById(customerId);
+
+        customerRepository.deleteById(customerId);
+    }
+
+    // Get customer count
+    public int getCustomerCount() {
+        return customerRepository.count();
+    }
+}
+
+========== src/main/java/com/freshmart/service/ID2703125_InvoiceService.java ==========
+package com.freshmart.service;
+
+import com.freshmart.model.ID2703125_Invoice;
+import com.freshmart.model.ID2703125_Order;
+import com.freshmart.repository.ID2703125_InvoiceRepository;
+
+import java.util.List;
+
+public class ID2703125_InvoiceService {
+
+    private final ID2703125_InvoiceRepository invoiceRepository;
+    private final ID2703125_OrderService orderService;
+
+    public ID2703125_InvoiceService(
+            ID2703125_InvoiceRepository invoiceRepository,
+            ID2703125_OrderService orderService) {
+
+        if (invoiceRepository == null || orderService == null) {
+            throw new IllegalArgumentException(
+                    "Invoice repository and order service are required."
+            );
+        }
+
+        this.invoiceRepository = invoiceRepository;
+        this.orderService = orderService;
+    }
+
+    public ID2703125_Invoice generateInvoice(String orderId) {
+        if (orderId == null || orderId.isBlank()) {
+            throw new IllegalArgumentException("Order ID is required.");
+        }
+
+        if (invoiceRepository.findByOrderId(orderId) != null) {
+            throw new IllegalStateException(
+                    "An invoice already exists for this order."
+            );
+        }
+
+        ID2703125_Order selectedOrder = null;
+
+        for (ID2703125_Order order : orderService.getAllOrders()) {
+            if (order.getOrderId().equals(orderId)) {
+                selectedOrder = order;
+                break;
+            }
+        }
+
+        if (selectedOrder == null) {
+            throw new IllegalArgumentException("Order not found: " + orderId);
+        }
+
+        String invoiceId = String.format(
+                "INV%04d",
+                invoiceRepository.count() + 1
+        );
+
+        ID2703125_Invoice invoice =
+                new ID2703125_Invoice(invoiceId, selectedOrder);
+
+        invoice.calculateInvoiceUsingPatterns();
+        invoiceRepository.save(invoice);
+
+        return invoice;
+    }
+
+    public ID2703125_Invoice getInvoiceById(String invoiceId) {
+        return invoiceRepository.findById(invoiceId);
+    }
+
+    public ID2703125_Invoice getInvoiceByOrderId(String orderId) {
+        return invoiceRepository.findByOrderId(orderId);
+    }
+
+    public List<ID2703125_Invoice> getAllInvoices() {
+        return invoiceRepository.findAll();
+    }
+
+    public List<ID2703125_Order> getAllOrders() {
+        return orderService.getAllOrders();
+    }
+
+    public int getInvoiceCount() {
+        return invoiceRepository.count();
+    }
+}
+
+========== src/main/java/com/freshmart/service/ID2703125_OrderService.java ==========
+package com.freshmart.service;
+
+import com.freshmart.model.ID2703125_Inventory;
+import com.freshmart.model.ID2703125_Order;
+import com.freshmart.model.ID2703125_OrderItem;
+import com.freshmart.model.ID2703125_Customer;
+import com.freshmart.model.ID2703125_Product;
+import com.freshmart.builder.ID2703125_OrderBuilder;
+
+import com.freshmart.enums.ID2703125_StockStatus;
+import com.freshmart.enums.ID2703125_OrderStatus;
+
+import com.freshmart.repository.ID2703125_OrderRepository;
+
+import com.freshmart.state.ID2703125_OrderStateContext;
+
+import com.freshmart.observer.ID2703125_OrderStatusSubject;
+import com.freshmart.observer.ID2703125_CustomerOrderObserver;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public class ID2703125_OrderService {
+
+    private final ID2703125_OrderRepository orderRepository;
+    private final ID2703125_Inventory inventory;
+
+    // State contexts for each order
+    private final Map<String, ID2703125_OrderStateContext>
+            stateContexts = new ConcurrentHashMap<>();
+
+    // Observer subjects for each order
+    private final Map<String, ID2703125_OrderStatusSubject>
+            statusSubjects = new ConcurrentHashMap<>();
+
+    // Constructor injection
+    public ID2703125_OrderService(
+            ID2703125_OrderRepository orderRepository,
+            ID2703125_Inventory inventory) {
+
+        if (orderRepository == null || inventory == null) {
+            throw new IllegalArgumentException(
+                    "Repository and inventory are required."
+            );
+        }
+
+        this.orderRepository = orderRepository;
+        this.inventory = inventory;
+    }
+
+    public void placeOrder(ID2703125_OrderBuilder builder) {
+
+        if (builder == null) {
+            throw new IllegalArgumentException(
+                    "Order builder cannot be null."
+            );
+        }
+
+        ID2703125_Order order = builder.build();
+
+        placeOrder(order);
+    }
+
+    // Place a new order
+    public void placeOrder(ID2703125_Order order) {
+
+        if (order == null) {
+            throw new IllegalArgumentException(
+                    "Order cannot be null."
+            );
+        }
+
+        if (orderRepository.existsById(order.getOrderId())) {
+            throw new IllegalArgumentException(
+                    "Order ID already exists."
+            );
+        }
+
+        order.validateOrder();
+
+        // Create State Context before saving
+        ID2703125_OrderStateContext context =
+                new ID2703125_OrderStateContext(order);
+
+        // Register customer as observer
+        ID2703125_OrderStatusSubject subject =
+                new ID2703125_OrderStatusSubject();
+
+        subject.addObserver(
+                new ID2703125_CustomerOrderObserver(
+                        order.getCustomer()
+                )
+        );
+
+        // Reduce stock
+        for (ID2703125_OrderItem item : order.getOrderItems()) {
+
+            ID2703125_Product product = item.getProduct();
+
+            int remainingStock =
+                    product.getStockQuantity() - item.getQuantity();
+
+            inventory.updateStockQuantity(
+                    product.getProductId(),
+                    remainingStock
+            );
+
+            if (remainingStock == 0) {
+                inventory.updateStockStatus(
+                        product.getProductId(),
+                        ID2703125_StockStatus.OUT_OF_STOCK
+                );
+            }
+        }
+
+        // Save order and register pattern contexts
+        orderRepository.save(order);
+
+        stateContexts.put(order.getOrderId(), context);
+        statusSubjects.put(order.getOrderId(), subject);
+
+        // Notify customer that order has been placed
+        subject.notifyObservers(
+                order.getOrderId(),
+                null,
+                ID2703125_OrderStatus.PLACED
+        );
+    }
+
+    // Find order by ID
+    public ID2703125_Order getOrderById(String orderId) {
+
+        ID2703125_Order order =
+                orderRepository.findById(orderId);
+
+        if (order == null) {
+            throw new IllegalArgumentException(
+                    "Order not found."
+            );
+        }
+
+        return order;
+    }
+
+    // Get all orders
+    public List<ID2703125_Order> getAllOrders() {
+        return orderRepository.findAll();
+    }
+
+    // Get customer order history
+    public List<ID2703125_Order> getCustomerOrderHistory(
+            ID2703125_Customer customer) {
+
+        if (customer == null) {
+            throw new IllegalArgumentException(
+                    "Customer is required."
+            );
+        }
+
+        return orderRepository.findByCustomer(customer);
+    }
+
+    // Get State Context
+    private ID2703125_OrderStateContext getStateContext(
+            String orderId) {
+
+        ID2703125_OrderStateContext context =
+                stateContexts.get(orderId);
+
+        if (context == null) {
+            throw new IllegalStateException(
+                    "State context not found for order: " + orderId
+            );
+        }
+
+        return context;
+    }
+
+    // Change order status through State Pattern
+    public void updateOrderStatus(
+            String orderId,
+            ID2703125_OrderStatus newStatus) {
+
+        if (newStatus == null) {
+            throw new IllegalArgumentException(
+                    "Order status is required."
+            );
+        }
+
+        ID2703125_Order order = getOrderById(orderId);
+
+        ID2703125_OrderStateContext context =
+                getStateContext(orderId);
+
+        ID2703125_OrderStatus oldStatus = context.getStatus();
+
+        switch (newStatus) {
+
+            case OUT_FOR_DELIVERY:
+                context.dispatch();
+                break;
+
+            case DELIVERED:
+                context.deliver();
+                break;
+
+            case CANCELLED:
+                cancelOrder(orderId);
+                return;
+
+            case PLACED:
+                throw new IllegalArgumentException(
+                        "An existing order cannot return to PLACED."
+                );
+        }
+
+        // Notify observers after successful transition
+        ID2703125_OrderStatusSubject subject =
+                statusSubjects.get(orderId);
+
+        if (subject != null) {
+            subject.notifyObservers(
+                    orderId,
+                    oldStatus,
+                    context.getStatus()
+            );
+        }
+    }
+
+    // Cancel an order
+    public void cancelOrder(String orderId) {
+
+        ID2703125_Order order = getOrderById(orderId);
+
+        ID2703125_OrderStateContext context =
+                getStateContext(orderId);
+
+        ID2703125_OrderStatus oldStatus = context.getStatus();
+
+        // State Pattern validates cancellation
+        context.cancel();
+
+        // Restore stock
+        for (ID2703125_OrderItem item : order.getOrderItems()) {
+
+            ID2703125_Product product = item.getProduct();
+
+            int restoredStock =
+                    product.getStockQuantity() + item.getQuantity();
+
+            inventory.updateStockQuantity(
+                    product.getProductId(),
+                    restoredStock
+            );
+
+            if (product.getStockStatus() ==
+                    ID2703125_StockStatus.OUT_OF_STOCK) {
+
+                inventory.updateStockStatus(
+                        product.getProductId(),
+                        ID2703125_StockStatus.IN_STOCK
+                );
+            }
+        }
+
+        // Notify customer
+        ID2703125_OrderStatusSubject subject =
+                statusSubjects.get(orderId);
+
+        if (subject != null) {
+            subject.notifyObservers(
+                    orderId,
+                    oldStatus,
+                    context.getStatus()
+            );
+        }
+    }
+
+    // Total order count
+    public int getOrderCount() {
+        return orderRepository.count();
+    }
+
+    // Register an additional observer
+    public void addOrderObserver(
+            String orderId,
+            com.freshmart.observer.ID2703125_OrderStatusObserver observer) {
+
+        getOrderById(orderId);
+
+        ID2703125_OrderStatusSubject subject =
+                statusSubjects.get(orderId);
+
+        if (subject == null) {
+            throw new IllegalStateException(
+                    "Order notification subject not found."
+            );
+        }
+
+        subject.addObserver(observer);
+    }
+
+    // Remove an observer
+    public void removeOrderObserver(
+            String orderId,
+            com.freshmart.observer.ID2703125_OrderStatusObserver observer) {
+
+        ID2703125_OrderStatusSubject subject =
+                statusSubjects.get(orderId);
+
+        if (subject != null) {
+            subject.removeObserver(observer);
+        }
+    }
+}
+
+========== src/main/java/com/freshmart/service/ID2703125_ProductService.java ==========
+package com.freshmart.service;
+
+import com.freshmart.model.ID2703125_Inventory;
+import com.freshmart.model.ID2703125_Product;
+import com.freshmart.enums.ID2703125_ProductCategory;
+import com.freshmart.enums.ID2703125_StockStatus;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+public class ID2703125_ProductService {
+
+    private final ID2703125_Inventory inventory;
+
+    // Constructor injection
+    public ID2703125_ProductService(
+            ID2703125_Inventory inventory) {
+
+        if (inventory == null) {
+            throw new IllegalArgumentException(
+                    "Inventory is required."
+            );
+        }
+
+        this.inventory = inventory;
+    }
+
+    // Add product
+    public void addProduct(ID2703125_Product product) {
+        inventory.addProduct(product);
+    }
+
+    // Find product
+    public ID2703125_Product getProductById(String productId) {
+
+        ID2703125_Product product =
+                inventory.getProductById(productId);
+
+        if (product == null) {
+            throw new IllegalArgumentException(
+                    "Product not found."
+            );
+        }
+
+        return product;
+    }
+
+    // Update product
+    public void updateProduct(
+            String productId,
+            String productName,
+            ID2703125_ProductCategory category,
+            BigDecimal unitPrice) {
+
+        boolean updated = inventory.updateProduct(
+                productId,
+                productName,
+                category,
+                unitPrice
+        );
+
+        if (!updated) {
+            throw new IllegalArgumentException(
+                    "Product not found."
+            );
+        }
+    }
+
+    // Remove product
+    public void removeProduct(String productId) {
+
+        boolean removed = inventory.removeProduct(productId);
+
+        if (!removed) {
+            throw new IllegalArgumentException(
+                    "Product not found."
+            );
+        }
+    }
+
+    // Update stock quantity
+    public void updateStockQuantity(
+            String productId,
+            int quantity) {
+
+        boolean updated = inventory.updateStockQuantity(
+                productId,
+                quantity
+        );
+
+        if (!updated) {
+            throw new IllegalArgumentException(
+                    "Product not found."
+            );
+        }
+    }
+
+    // Update stock status
+    public void updateStockStatus(
+            String productId,
+            ID2703125_StockStatus status) {
+
+        boolean updated = inventory.updateStockStatus(
+                productId,
+                status
+        );
+
+        if (!updated) {
+            throw new IllegalArgumentException(
+                    "Product not found."
+            );
+        }
+    }
+
+    // Get all products
+    public List<ID2703125_Product> getAllProducts() {
+        return inventory.getAllProducts();
+    }
+
+    // Filter products by category
+    public List<ID2703125_Product> getProductsByCategory(
+            ID2703125_ProductCategory category) {
+
+        return inventory.getProductsByCategory(category);
+    }
+
+    // Search products
+    public List<ID2703125_Product> searchProducts(String keyword) {
+        return inventory.searchProduct(keyword);
+    }
+
+    // Get product count
+    public int getProductCount() {
+        return inventory.getProductCount();
+    }
+}
+
+========== src/main/java/com/freshmart/builder/ID2703125_OrderBuilder.java ==========
+package com.freshmart.builder;
+
+import com.freshmart.model.ID2703125_Customer;
+import com.freshmart.model.ID2703125_Order;
+import com.freshmart.model.ID2703125_OrderItem;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ID2703125_OrderBuilder {
+
+    private String orderId;
+    private ID2703125_Customer customer;
+    private LocalDate deliveryDate;
+    private String deliveryTimeSlot;
+
+    private final List<ID2703125_OrderItem> orderItems =
+            new ArrayList<>();
+
+    public ID2703125_OrderBuilder setOrderId(String orderId) {
+        this.orderId = orderId;
+        return this;
+    }
+
+    public ID2703125_OrderBuilder setCustomer(
+            ID2703125_Customer customer) {
+        this.customer = customer;
+        return this;
+    }
+
+    public ID2703125_OrderBuilder setDeliveryDate(
+            LocalDate deliveryDate) {
+        this.deliveryDate = deliveryDate;
+        return this;
+    }
+
+    public ID2703125_OrderBuilder setDeliveryTimeSlot(
+            String deliveryTimeSlot) {
+        this.deliveryTimeSlot = deliveryTimeSlot;
+        return this;
+    }
+
+    public ID2703125_OrderBuilder addOrderItem(
+            ID2703125_OrderItem orderItem) {
+
+        if (orderItem == null) {
+            throw new IllegalArgumentException(
+                    "Order item cannot be null."
+            );
+        }
+
+        orderItems.add(orderItem);
+        return this;
+    }
+
+    public ID2703125_Order build() {
+
+        if (orderId == null || orderId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Order ID is required."
+            );
+        }
+
+        if (customer == null) {
+            throw new IllegalArgumentException(
+                    "Customer is required."
+            );
+        }
+
+        if (deliveryDate == null) {
+            throw new IllegalArgumentException(
+                    "Delivery date is required."
+            );
+        }
+
+        if (deliveryTimeSlot == null
+                || deliveryTimeSlot.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Delivery time slot is required."
+            );
+        }
+
+        if (orderItems.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "At least one product is required."
+            );
+        }
+
+        ID2703125_Order order = new ID2703125_Order(
+                orderId,
+                customer,
+                deliveryDate,
+                deliveryTimeSlot
+        );
+
+        for (ID2703125_OrderItem item : orderItems) {
+            order.addOrderItem(item);
+        }
+
+        order.validateOrder();
+
+        return order;
+    }
+}
+
+========== src/main/java/com/freshmart/observer/ID2703125_CustomerOrderObserver.java ==========
+package com.freshmart.observer;
+
+import com.freshmart.model.ID2703125_Customer;
+import com.freshmart.enums.ID2703125_OrderStatus;
+
+public class ID2703125_CustomerOrderObserver
+        implements ID2703125_OrderStatusObserver {
+
+    private final ID2703125_Customer customer;
+
+    public ID2703125_CustomerOrderObserver(
+            ID2703125_Customer customer) {
+
+        if (customer == null) {
+            throw new IllegalArgumentException(
+                    "Customer cannot be null."
+            );
+        }
+
+        this.customer = customer;
+    }
+
+    @Override
+    public void update(
+            String orderId,
+            ID2703125_OrderStatus oldStatus,
+            ID2703125_OrderStatus newStatus) {
+
+        System.out.println("\n========== ORDER NOTIFICATION ==========");
+        System.out.println("Customer: " + customer.getFullName());
+        System.out.println("Order ID: " + orderId);
+        System.out.println("Previous Status: " + oldStatus);
+        System.out.println("New Status: " + newStatus);
+        System.out.println("Message: Your order status has been updated.");
+        System.out.println("========================================\n");
+    }
+}
+
+========== src/main/java/com/freshmart/observer/ID2703125_OrderStatusObserver.java ==========
+package com.freshmart.observer;
+
+import com.freshmart.enums.ID2703125_OrderStatus;
+
+public interface ID2703125_OrderStatusObserver {
+
+    void update(
+            String orderId,
+            ID2703125_OrderStatus oldStatus,
+            ID2703125_OrderStatus newStatus
+    );
+}
+
+========== src/main/java/com/freshmart/observer/ID2703125_OrderStatusSubject.java ==========
+package com.freshmart.observer;
+
+import com.freshmart.enums.ID2703125_OrderStatus;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ID2703125_OrderStatusSubject {
+
+    private final List<ID2703125_OrderStatusObserver> observers =
+            new ArrayList<>();
+
+    public void addObserver(
+            ID2703125_OrderStatusObserver observer) {
+
+        if (observer == null) {
+            throw new IllegalArgumentException(
+                    "Observer cannot be null."
+            );
+        }
+
+        if (!observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    public void removeObserver(
+            ID2703125_OrderStatusObserver observer) {
+
+        observers.remove(observer);
+    }
+
+    public void notifyObservers(
+            String orderId,
+            ID2703125_OrderStatus oldStatus,
+            ID2703125_OrderStatus newStatus) {
+
+        if (oldStatus == newStatus) {
+            return;
+        }
+
+        for (ID2703125_OrderStatusObserver observer :
+                new ArrayList<>(observers)) {
+
+            observer.update(orderId, oldStatus, newStatus);
+        }
+    }
+
+    public int getObserverCount() {
+        return observers.size();
+    }
+}
+
+========== src/main/java/com/freshmart/strategy/ID2703125_DairyPricingStrategy.java ==========
+package com.freshmart.strategy;
+
+import com.freshmart.enums.ID2703125_ProductCategory;
+import java.math.BigDecimal;
+
+public class ID2703125_DairyPricingStrategy
+        implements ID2703125_PricingStrategy {
+
+    @Override
+    public ID2703125_ProductCategory getCategory() {
+        return ID2703125_ProductCategory.DAIRY;
+    }
+
+    @Override
+    public BigDecimal getDeliveryFee() {
+        return new BigDecimal("400.00");
+    }
+
+    @Override
+    public BigDecimal getDiscountRate() {
+        return new BigDecimal("0.08");
+    }
+
+    @Override
+    public BigDecimal getTaxRate() {
+        return new BigDecimal("0.08");
+    }
+
+    @Override
+    public BigDecimal calculateDiscount(
+            BigDecimal categoryTotal, boolean discountEligible) {
+        return discountEligible
+                ? categoryTotal.multiply(getDiscountRate())
+                : BigDecimal.ZERO;
+    }
+
+    @Override
+    public BigDecimal calculateTax(BigDecimal taxableAmount) {
+        return taxableAmount.multiply(getTaxRate());
+    }
+}
+
+========== src/main/java/com/freshmart/strategy/ID2703125_FruitsPricingStrategy.java ==========
+package com.freshmart.strategy;
+
+import com.freshmart.enums.ID2703125_ProductCategory;
+import java.math.BigDecimal;
+
+public class ID2703125_FruitsPricingStrategy
+        implements ID2703125_PricingStrategy {
+
+    @Override
+    public ID2703125_ProductCategory getCategory() {
+        return ID2703125_ProductCategory.FRUITS;
+    }
+
+    @Override
+    public BigDecimal getDeliveryFee() {
+        return new BigDecimal("350.00");
+    }
+
+    @Override
+    public BigDecimal getDiscountRate() {
+        return new BigDecimal("0.05");
+    }
+
+    @Override
+    public BigDecimal getTaxRate() {
+        return new BigDecimal("0.05");
+    }
+
+    @Override
+    public BigDecimal calculateDiscount(
+            BigDecimal categoryTotal, boolean discountEligible) {
+        return discountEligible
+                ? categoryTotal.multiply(getDiscountRate())
+                : BigDecimal.ZERO;
+    }
+
+    @Override
+    public BigDecimal calculateTax(BigDecimal taxableAmount) {
+        return taxableAmount.multiply(getTaxRate());
+    }
+}
+
+========== src/main/java/com/freshmart/strategy/ID2703125_HouseholdPricingStrategy.java ==========
+package com.freshmart.strategy;
+
+import com.freshmart.enums.ID2703125_ProductCategory;
+import java.math.BigDecimal;
+
+public class ID2703125_HouseholdPricingStrategy
+        implements ID2703125_PricingStrategy {
+
+    @Override
+    public ID2703125_ProductCategory getCategory() {
+        return ID2703125_ProductCategory.HOUSEHOLD_ESSENTIALS;
+    }
+
+    @Override
+    public BigDecimal getDeliveryFee() {
+        return new BigDecimal("500.00");
+    }
+
+    @Override
+    public BigDecimal getDiscountRate() {
+        return new BigDecimal("0.10");
+    }
+
+    @Override
+    public BigDecimal getTaxRate() {
+        return new BigDecimal("0.10");
+    }
+
+    @Override
+    public BigDecimal calculateDiscount(
+            BigDecimal categoryTotal, boolean discountEligible) {
+        return discountEligible
+                ? categoryTotal.multiply(getDiscountRate())
+                : BigDecimal.ZERO;
+    }
+
+    @Override
+    public BigDecimal calculateTax(BigDecimal taxableAmount) {
+        return taxableAmount.multiply(getTaxRate());
+    }
+}
+
+
+========== src/main/java/com/freshmart/strategy/ID2703125_PricingStrategyFactory.java ==========
+package com.freshmart.strategy;
+
+import com.freshmart.enums.ID2703125_ProductCategory;
+
+public class ID2703125_PricingStrategyFactory {
+
+    public static ID2703125_PricingStrategy getStrategy(
+            ID2703125_ProductCategory category) {
+
+        if (category == null) {
+            throw new IllegalArgumentException(
+                    "Product category cannot be null."
+            );
+        }
+
+        return switch (category) {
+            case VEGETABLES ->
+                    new ID2703125_VegetablesPricingStrategy();
+
+            case FRUITS ->
+                    new ID2703125_FruitsPricingStrategy();
+
+            case DAIRY ->
+                    new ID2703125_DairyPricingStrategy();
+
+            case HOUSEHOLD_ESSENTIALS ->
+                    new ID2703125_HouseholdPricingStrategy();
+        };
+    }
+}
+
+========== src/main/java/com/freshmart/strategy/ID2703125_PricingStrategy.java ==========
+package com.freshmart.strategy;
+
+import com.freshmart.enums.ID2703125_ProductCategory;
+import java.math.BigDecimal;
+
+public interface ID2703125_PricingStrategy {
+
+    ID2703125_ProductCategory getCategory();
+
+    BigDecimal getDeliveryFee();
+
+    BigDecimal getDiscountRate();
+
+    BigDecimal getTaxRate();
+
+    BigDecimal calculateDiscount(
+            BigDecimal categoryTotal,
+            boolean discountEligible
+    );
+
+    BigDecimal calculateTax(BigDecimal taxableAmount);
+}
+
+========== src/main/java/com/freshmart/strategy/ID2703125_VegetablesPricingStrategy.java ==========
+package com.freshmart.strategy;
+
+import com.freshmart.enums.ID2703125_ProductCategory;
+import java.math.BigDecimal;
+
+public class ID2703125_VegetablesPricingStrategy
+        implements ID2703125_PricingStrategy {
+
+    @Override
+    public ID2703125_ProductCategory getCategory() {
+        return ID2703125_ProductCategory.VEGETABLES;
+    }
+
+    @Override
+    public BigDecimal getDeliveryFee() {
+        return new BigDecimal("300.00");
+    }
+
+    @Override
+    public BigDecimal getDiscountRate() {
+        return new BigDecimal("0.05");
+    }
+
+    @Override
+    public BigDecimal getTaxRate() {
+        return new BigDecimal("0.05");
+    }
+
+    @Override
+    public BigDecimal calculateDiscount(
+            BigDecimal categoryTotal,
+            boolean discountEligible) {
+
+        if (!discountEligible) {
+            return BigDecimal.ZERO;
+        }
+
+        return categoryTotal.multiply(getDiscountRate());
+    }
+
+    @Override
+    public BigDecimal calculateTax(BigDecimal taxableAmount) {
+        return taxableAmount.multiply(getTaxRate());
+    }
+}
+
+========== src/main/java/com/freshmart/state/ID2703125_CancelledState.java ==========
+package com.freshmart.state;
+
+import com.freshmart.enums.ID2703125_OrderStatus;
+
+public class ID2703125_CancelledState implements ID2703125_OrderState {
+
+    @Override
+    public ID2703125_OrderStatus getStatus() {
+        return ID2703125_OrderStatus.CANCELLED;
+    }
+
+    @Override
+    public void dispatch(ID2703125_OrderStateContext context) {
+        throw new IllegalStateException(
+                "Cancelled orders cannot be dispatched."
+        );
+    }
+
+    @Override
+    public void deliver(ID2703125_OrderStateContext context) {
+        throw new IllegalStateException(
+                "Cancelled orders cannot be delivered."
+        );
+    }
+
+    @Override
+    public void cancel(ID2703125_OrderStateContext context) {
+        throw new IllegalStateException(
+                "Order is already cancelled."
+        );
+    }
+}
+
+========== src/main/java/com/freshmart/state/ID2703125_DeliveredState.java ==========
+package com.freshmart.state;
+
+import com.freshmart.enums.ID2703125_OrderStatus;
+
+public class ID2703125_DeliveredState implements ID2703125_OrderState {
+
+    @Override
+    public ID2703125_OrderStatus getStatus() {
+        return ID2703125_OrderStatus.DELIVERED;
+    }
+
+    @Override
+    public void dispatch(ID2703125_OrderStateContext context) {
+        throw new IllegalStateException(
+                "Delivered orders cannot be dispatched again."
+        );
+    }
+
+    @Override
+    public void deliver(ID2703125_OrderStateContext context) {
+        throw new IllegalStateException(
+                "Order has already been delivered."
+        );
+    }
+
+    @Override
+    public void cancel(ID2703125_OrderStateContext context) {
+        throw new IllegalStateException(
+                "Delivered orders cannot be cancelled."
+        );
+    }
+}
+
+========== src/main/java/com/freshmart/state/ID2703125_OrderStateContext.java ==========
+package com.freshmart.state;
+
+import com.freshmart.model.ID2703125_Order;
+import com.freshmart.enums.ID2703125_OrderStatus;
+
+public class ID2703125_OrderStateContext {
+
+    private final ID2703125_Order order;
+    private ID2703125_OrderState currentState;
+
+    public ID2703125_OrderStateContext(ID2703125_Order order) {
+
+        if (order == null) {
+            throw new IllegalArgumentException(
+                    "Order cannot be null."
+            );
+        }
+
+        this.order = order;
+
+        if (order.getOrderStatus() != ID2703125_OrderStatus.PLACED) {
+            throw new IllegalArgumentException(
+                    "State context must be initialized with a PLACED order."
+            );
+        }
+
+        this.currentState = new ID2703125_PlacedState();
+    }
+
+    public ID2703125_Order getOrder() {
+        return order;
+    }
+
+    public ID2703125_OrderState getCurrentState() {
+        return currentState;
+    }
+
+    public ID2703125_OrderStatus getStatus() {
+        return currentState.getStatus();
+    }
+
+    public void setState(ID2703125_OrderState newState) {
+
+        if (newState == null) {
+            throw new IllegalArgumentException(
+                    "New state cannot be null."
+            );
+        }
+
+        order.updateOrderStatus(newState.getStatus());
+        currentState = newState;
+    }
+
+    public void dispatch() {
+        currentState.dispatch(this);
+    }
+
+    public void deliver() {
+        currentState.deliver(this);
+    }
+
+    public void cancel() {
+        currentState.cancel(this);
+    }
+}
+
+========== src/main/java/com/freshmart/state/ID2703125_OrderState.java ==========
+package com.freshmart.state;
+
+import com.freshmart.enums.ID2703125_OrderStatus;
+
+public interface ID2703125_OrderState {
+
+    ID2703125_OrderStatus getStatus();
+
+    void dispatch(ID2703125_OrderStateContext context);
+
+    void deliver(ID2703125_OrderStateContext context);
+
+    void cancel(ID2703125_OrderStateContext context);
+}
+
+========== src/main/java/com/freshmart/state/ID2703125_OutForDeliveryState.java ==========
+package com.freshmart.state;
+
+import com.freshmart.enums.ID2703125_OrderStatus;
+
+public class ID2703125_OutForDeliveryState
+        implements ID2703125_OrderState {
+
+    @Override
+    public ID2703125_OrderStatus getStatus() {
+        return ID2703125_OrderStatus.OUT_FOR_DELIVERY;
+    }
+
+    @Override
+    public void dispatch(ID2703125_OrderStateContext context) {
+        throw new IllegalStateException(
+                "Order is already out for delivery."
+        );
+    }
+
+    @Override
+    public void deliver(ID2703125_OrderStateContext context) {
+        context.setState(new ID2703125_DeliveredState());
+    }
+
+    @Override
+    public void cancel(ID2703125_OrderStateContext context) {
+        throw new IllegalStateException(
+                "Cannot cancel an order that is out for delivery."
+        );
+    }
+}
+
+========== src/main/java/com/freshmart/state/ID2703125_PlacedState.java ==========
+package com.freshmart.state;
+
+import com.freshmart.enums.ID2703125_OrderStatus;
+
+public class ID2703125_PlacedState implements ID2703125_OrderState {
+
+    @Override
+    public ID2703125_OrderStatus getStatus() {
+        return ID2703125_OrderStatus.PLACED;
+    }
+
+    @Override
+    public void dispatch(ID2703125_OrderStateContext context) {
+        context.setState(new ID2703125_OutForDeliveryState());
+    }
+
+    @Override
+    public void deliver(ID2703125_OrderStateContext context) {
+        throw new IllegalStateException(
+                "An order must be dispatched before delivery."
+        );
+    }
+
+    @Override
+    public void cancel(ID2703125_OrderStateContext context) {
+        context.setState(new ID2703125_CancelledState());
+    }
+}
+
+========== src/main/java/com/freshmart/decorator/ID2703125_BillComponent.java ==========
+package com.freshmart.decorator;
+
+import java.math.BigDecimal;
+
+public interface ID2703125_BillComponent {
+
+    BigDecimal getAmount();
+
+    String getDescription();
+}
+
+========== src/main/java/com/freshmart/decorator/ID2703125_BillDecorator.java ==========
+package com.freshmart.decorator;
+
+import java.math.BigDecimal;
+
+public abstract class ID2703125_BillDecorator
+        implements ID2703125_BillComponent {
+
+    protected final ID2703125_BillComponent component;
+
+    public ID2703125_BillDecorator(
+            ID2703125_BillComponent component) {
+
+        if (component == null) {
+            throw new IllegalArgumentException(
+                    "Bill component cannot be null."
+            );
+        }
+
+        this.component = component;
+    }
+
+    @Override
+    public BigDecimal getAmount() {
+        return component.getAmount();
+    }
+
+    @Override
+    public String getDescription() {
+        return component.getDescription();
+    }
+}
+
+========== src/main/java/com/freshmart/decorator/ID2703125_DeliveryFeeDecorator.java ==========
+
+package com.freshmart.decorator;
+
+import java.math.BigDecimal;
+
+public class ID2703125_DeliveryFeeDecorator
+        extends ID2703125_BillDecorator {
+
+    private final BigDecimal deliveryFee;
+
+    public ID2703125_DeliveryFeeDecorator(
+            ID2703125_BillComponent component,
+            BigDecimal deliveryFee) {
+
+        super(component);
+
+        if (deliveryFee == null || deliveryFee.signum() < 0) {
+            throw new IllegalArgumentException(
+                    "Delivery fee cannot be negative or null."
+            );
+        }
+
+        this.deliveryFee = deliveryFee;
+    }
+
+    @Override
+    public BigDecimal getAmount() {
+        return super.getAmount().add(deliveryFee);
+    }
+
+    @Override
+    public String getDescription() {
+        return super.getDescription() + " + Delivery Fee";
+    }
+}
+
+========== src/main/java/com/freshmart/decorator/ID2703125_DiscountDecorator.java ==========
+package com.freshmart.decorator;
+
+import java.math.BigDecimal;
+
+public class ID2703125_DiscountDecorator
+        extends ID2703125_BillDecorator {
+
+    private final BigDecimal discountAmount;
+
+    public ID2703125_DiscountDecorator(
+            ID2703125_BillComponent component,
+            BigDecimal discountAmount) {
+
+        super(component);
+
+        if (discountAmount == null
+                || discountAmount.signum() < 0
+                || discountAmount.compareTo(component.getAmount()) > 0) {
+
+            throw new IllegalArgumentException(
+                    "Invalid discount amount."
+            );
+        }
+
+        this.discountAmount = discountAmount;
+    }
+
+    @Override
+    public BigDecimal getAmount() {
+        return super.getAmount().subtract(discountAmount);
+    }
+
+    @Override
+    public String getDescription() {
+        return super.getDescription() + " - Discount";
+    }
+}
+
+========== src/main/java/com/freshmart/decorator/ID2703125_ProductTotal.java ==========
+package com.freshmart.decorator;
+
+import java.math.BigDecimal;
+
+public class ID2703125_ProductTotal
+        implements ID2703125_BillComponent {
+
+    private final BigDecimal productTotal;
+
+    public ID2703125_ProductTotal(BigDecimal productTotal) {
+
+        if (productTotal == null || productTotal.signum() < 0) {
+            throw new IllegalArgumentException(
+                    "Product total cannot be negative or null."
+            );
+        }
+
+        this.productTotal = productTotal;
+    }
+
+    @Override
+    public BigDecimal getAmount() {
+        return productTotal;
+    }
+
+    @Override
+    public String getDescription() {
+        return "Product Total";
+    }
+}
+
+========== src/main/java/com/freshmart/decorator/ID2703125_TaxDecorator.java ==========
+package com.freshmart.decorator;
+
+import java.math.BigDecimal;
+
+public class ID2703125_TaxDecorator
+        extends ID2703125_BillDecorator {
+
+    private final BigDecimal taxAmount;
+
+    public ID2703125_TaxDecorator(
+            ID2703125_BillComponent component,
+            BigDecimal taxAmount) {
+
+        super(component);
+
+        if (taxAmount == null || taxAmount.signum() < 0) {
+            throw new IllegalArgumentException(
+                    "Tax amount cannot be negative or null."
+            );
+        }
+
+        this.taxAmount = taxAmount;
+    }
+
+    @Override
+    public BigDecimal getAmount() {
+        return super.getAmount().add(taxAmount);
+    }
+
+    @Override
+    public String getDescription() {
+        return super.getDescription() + " + Tax";
+    }
+}
